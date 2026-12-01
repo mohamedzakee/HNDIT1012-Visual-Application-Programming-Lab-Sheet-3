@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HNDIT1012 Practical – Mini Mart Billing App (Weeks 1–9)</title>
+<style>
+:root{
+  --ink:#1b2430; --muted:#5b6675; --line:#dfe3ea; --soft:#f5f7fa; --accent:#1f5fbf; --accent-soft:#e8f0fc;
+  --ok:#1d7a46; --ok-soft:#e7f5ec; --warn:#9a5b00; --warn-soft:#fff4e0; --bad:#b3261e; --bad-soft:#fdecea;
+  --code:#f7f8fa; --mono:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#fff}
+.wrap{max-width:920px;margin:0 auto;padding:32px 24px 64px}
+h1,h2,h3{line-height:1.25;margin:0}
+h2{font-size:21px;margin:40px 0 12px;padding-top:8px;border-top:2px solid var(--ink)}
+h2 .n{color:var(--accent);margin-right:8px}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+code{font-family:var(--mono);font-size:13px;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+td code{white-space:nowrap}
+
+/* header */
+.head{border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.head .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;background:var(--ink);color:#fff;font-size:13px;letter-spacing:.3px}
+.head .title{padding:18px 18px 6px}
+.head .title h1{font-size:26px}
+.head .title .sub{color:var(--muted);margin-top:4px}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:14px}
+.meta div{padding:9px 18px;border-right:1px solid var(--line);font-size:13px}
+.meta div:last-child{border-right:0}
+.meta b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.student{display:grid;grid-template-columns:2fr 1fr 1fr;border-top:1px solid var(--line)}
+.student div{padding:12px 18px;border-right:1px solid var(--line);font-size:13px;color:var(--muted)}
+.student div:last-child{border-right:0}
+.student span{display:inline-block;border-bottom:1px dotted #999;min-width:60%;height:18px;vertical-align:bottom}
+
+/* boxes */
+.box{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px;padding:10px 14px;margin:12px 0}
+.box.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.box.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.box.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.box b.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
+
+/* code */
+pre{font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow:auto;margin:10px 0;white-space:pre}
+.k{color:#0033b3}.t{color:#2b7a78}.s{color:#a31515}.c{color:#6a737d;font-style:italic}.nm{color:#098658}
+.blank{background:#fff3c4;border:1px dashed #c99a00;border-radius:3px;padding:0 3px;color:#7a5a00}
+
+/* task */
+.task{border:1px solid var(--line);border-radius:8px;margin:18px 0;overflow:hidden}
+.task > header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.task > header .no{background:var(--ink);color:#fff;border-radius:4px;padding:2px 9px;font-weight:700;font-size:13px}
+.task > header h3{margin:0;font-size:16px;flex:1}
+.task > header .mk{font-size:12px;color:var(--muted);white-space:nowrap}
+.task .body{padding:6px 16px 14px}
+.concepts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.concepts span{font-size:12px;border:1px solid #c7d6ef;background:#fff;color:var(--accent);border-radius:999px;padding:1px 9px;font-family:var(--mono)}
+details{border:1px solid var(--line);border-radius:6px;margin:10px 0;background:#fff}
+details summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:14px;color:var(--accent)}
+details[open] summary{border-bottom:1px solid var(--line)}
+details .in{padding:4px 12px 8px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.check input{margin-top:5px;width:16px;height:16px}
+
+/* winform mockup */
+.figure{margin:14px 0;text-align:center}
+.figure figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.win{display:inline-block;text-align:left;width:100%;max-width:720px;border:1px solid #8a96a8;border-radius:6px;background:#f0f0f0;box-shadow:0 2px 10px rgba(0,0,0,.08);font:12px "Segoe UI",Arial,sans-serif;color:#000}
+.win .bar{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid #ccc;padding:6px 10px;border-radius:6px 6px 0 0}
+.win .bar .ctl{letter-spacing:12px;color:#444}
+.win .grid{display:grid;grid-template-columns:1fr 230px;gap:10px;padding:10px}
+.win .tb{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.win .btn{border:1px solid #adadad;background:#e1e1e1;padding:3px 10px;border-radius:2px;position:relative}
+.win .field{display:flex;gap:6px;align-items:center;margin-bottom:7px}
+.win .input{flex:1;background:#fff;border:1px solid #7a7a7a;padding:3px 5px;color:#555;min-height:21px}
+.win .rtb{background:#fff;border:1px solid #7a7a7a;height:200px;padding:5px;font-family:var(--mono);font-size:12px;color:#333;white-space:pre-wrap}
+.win .status{border-top:1px solid #ccc;padding:4px 10px;display:flex;justify-content:space-between;color:#333}
+.win .grp{border:1px solid #c4c4c4;border-radius:3px;padding:12px 8px 8px;position:relative;height:100%}
+.win .grp > .lg{position:absolute;top:-8px;left:8px;background:#f0f0f0;padding:0 4px}
+.win .lst{background:#fff;border:1px solid #7a7a7a;height:150px;padding:3px;font-size:11px;overflow:hidden;color:#333}
+.tag{position:absolute;top:-9px;right:-6px;background:var(--accent);color:#fff;font:10px/1 var(--mono);padding:2px 4px;border-radius:3px;white-space:nowrap}
+.tagi{display:inline-block;background:var(--accent);color:#fff;font:10px/1 var(--mono);padding:2px 4px;border-radius:3px;margin-left:4px;vertical-align:middle}
+
+/* toolbar for screen only */
+.tools{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+.tools .in{max-width:920px;margin:0 auto;padding:8px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
+.tools a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+.tools a:hover{background:var(--soft)}
+.tools .sp{flex:1}
+.tools button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 10px;cursor:pointer}
+.tools button:hover{background:var(--soft)}
+.tools label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.progress{font-size:12px;color:var(--muted)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.small{font-size:13px;color:var(--muted)}
+.ans{display:none;color:var(--ok);font-size:14px;margin-top:4px}
+body.show-sol .ans{display:block}
+body.hide-sol .sol{display:none}
+.footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media (max-width:700px){
+  .meta{grid-template-columns:1fr 1fr}.meta div:nth-child(2){border-right:0}
+  .student{grid-template-columns:1fr}.student div{border-right:0;border-bottom:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  .win .grid{grid-template-columns:1fr}
+  .tools .links{display:none}
+}
+@media print{
+  .tools{display:none}
+  .wrap{padding:0;max-width:none}
+  body{font-size:11pt}
+  h2{break-after:avoid}
+  .task,.figure,table,pre{break-inside:avoid}
+  details{border:0}
+  details summary{display:none}
+  details:not([open]){display:none}
+  body.print-nosol .sol{display:none}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body class="hide-sol">
+<div class="tools">
+  <div class="in">
+    <span class="links">
+      <a href="#objectives">Objectives</a>
+      <a href="#concepts">Concept map</a>
+      <a href="#design">Design</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#extras">Extras</a>
+      <a href="#testing">Testing</a>
+      <a href="#submission">Marking</a>
+    </span>
+    <span class="sp"></span>
+    <span class="progress" id="prog">0 / 0 steps done</span>
+    <label title="Show the lecturer's solution code and answers"><input type="checkbox" id="solToggle"> Solutions</label>
+    <button onclick="window.print()">Print / PDF</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<div class="head">
+  <div class="top">
+    <span>SLIATE · Higher National Diploma in Information Technology (HNDIT)</span>
+    <span>Year 1 · Semester 1</span>
+  </div>
+  <div class="title" style="padding-bottom:16px">
+    <h1>Practical: Mini Mart Billing App</h1>
+    <div class="sub">HNDIT1012 Visual Application Programming · Integrated practical, Weeks 1–9</div>
+  </div>
+</div>
+
+<!-- 1 OBJECTIVES -->
+<h2 id="objectives"><span class="n">1</span>Scenario and objectives</h2>
+<p>
+<b>ABC Mini Mart</b> is a small grocery shop. The cashier currently writes bills by hand and adds them up on a calculator.
+You will build a simple <b>billing app</b>: the cashier picks an item, types the quantity, and the app builds the bill,
+calculates the total and discount, shows a live clock, and saves the bill as a text file.
+</p>
+<p>By the end of this practical you will be able to combine, in one working app:</p>
+<ol>
+  <li>Form design with proper control names and properties</li>
+  <li>Events: <code>Load</code>, <code>Click</code>, <code>SelectedIndexChanged</code> and a <code>Timer</code> <code>Tick</code></li>
+  <li>Arrays and loops to hold and add up data</li>
+  <li>Type conversion with exception handling, and <code>if / else if</code> decisions</li>
+  <li>String formatting, and saving a file with <code>SaveFileDialog</code> and <code>File.WriteAllText</code></li>
+</ol>
+
+<div class="box ok">
+  <b class="lbl">Time plan – 60 minutes</b>
+  <table style="margin:6px 0 4px;background:#fff">
+    <tbody>
+      <tr><td style="width:120px">0–10 min</td><td>Create the project and design the form (Section 3)</td></tr>
+      <tr><td>10–20 min</td><td>Task 1 – Load items, show price, live clock</td></tr>
+      <tr><td>20–35 min</td><td>Task 2 – Add an item to the bill</td></tr>
+      <tr><td>35–45 min</td><td>Task 3 – Subtotal, discount and net total</td></tr>
+      <tr><td>45–55 min</td><td>Task 4 – Save the bill and start a new bill</td></tr>
+      <tr><td>55–60 min</td><td>Run the test plan and show your work to the lecturer</td></tr>
+    </tbody>
+  </table>
+  Finished early? Continue with the Extra tasks in Section 5.
+</div>
+
+<!-- 2 CONCEPT MAP -->
+<h2 id="concepts"><span class="n">2</span>Concept map – what you will reuse</h2>
+<table>
+  <thead><tr><th style="width:16%">Week</th><th style="width:34%">Concept</th><th>Where you use it in this app</th></tr></thead>
+  <tbody>
+    <tr><td>Weeks 1–2</td><td>Controls, properties, naming prefixes</td><td>Designing the billing form (<code>btn</code>, <code>txt</code>, <code>lbl</code>, <code>cmb</code>, <code>lst</code>)</td></tr>
+    <tr><td>Week 2</td><td>Data types, <code>Convert</code>, operators</td><td>Quantity × price, discount calculation</td></tr>
+    <tr><td>Week 3</td><td>Form, mouse/keyboard and Timer events</td><td><code>Form1_Load</code>, live clock with <code>timer1_Tick</code> (Extra B: <code>KeyPress</code>)</td></tr>
+    <tr><td>Weeks 4–5</td><td><code>if / else if</code>, <code>switch</code>, loops</td><td>Discount rules; adding up the bill (Extra C: <code>switch</code>)</td></tr>
+    <tr><td>Week 6</td><td>Arrays, <code>foreach</code>, ComboBox / ListBox</td><td>Item names and prices in arrays; filling the ComboBox</td></tr>
+    <tr><td>Week 7</td><td>String methods</td><td><code>PadRight</code>, <code>PadLeft</code>, <code>Trim</code>, <code>ToString("0.00")</code> for a neat bill</td></tr>
+    <tr><td>Week 8</td><td>GDI+ drawing</td><td>Extra D: bar chart of the bill</td></tr>
+    <tr><td>Week 9</td><td>File dialogs and file I/O</td><td>Saving the bill with <code>SaveFileDialog</code> + <code>File.WriteAllText</code></td></tr>
+  </tbody>
+</table>
+
+<!-- 3 DESIGN -->
+<h2 id="design"><span class="n">3</span>Form design <span class="small" style="font-weight:400">· 10 min · 10 marks</span></h2>
+<p>Create a new <b>Windows Forms App (.NET Framework)</b> project named <code>MiniMartBilling</code>. Design <code>Form1</code> like the figure. The blue tags show each control's <code>(Name)</code>.</p>
+
+<figure class="figure">
+  <div class="win" aria-label="Mock-up of the billing form">
+    <div class="bar"><span>🛒 ABC Mini Mart – Billing</span><span class="ctl">–□✕</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 10px 0">
+      <span style="font-size:17px;font-weight:700;position:relative">ABC MINI MART<span class="tagi">lblShop</span></span>
+      <span style="position:relative">2026-12-01 10:42:15 AM<span class="tagi">lblClock</span></span>
+    </div>
+    <div class="grid" style="grid-template-columns:240px 1fr">
+      <div class="grp"><span class="lg">Add item<span class="tagi">grpAdd</span></span>
+        <div style="margin:4px 0 2px">Item</div>
+        <div class="field"><span class="input">Rice (1kg) ▾</span><span class="tagi">cmbItem</span></div>
+        <div class="field">Price: <b>Rs. 240.00</b><span class="tagi">lblPrice</span></div>
+        <div style="margin:4px 0 2px">Quantity</div>
+        <div class="field"><span class="input">2</span><span class="tagi">txtQty</span></div>
+        <div class="tb" style="margin-top:8px"><span class="btn">Add to Bill<span class="tag">btnAdd</span></span></div>
+      </div>
+      <div>
+        <div class="lst" style="height:150px;font-family:var(--mono);white-space:pre">Rice (1kg)             2      480.00
+Milk powder (400g)     1     1150.00
+Eggs (10)              3     1350.00
+<span class="tagi">lstBill</span></div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:2px 14px;margin-top:8px;text-align:right">
+          <span>Subtotal:</span><span>Rs. 2980.00<span class="tagi">lblSubtotal</span></span>
+          <span>Discount:</span><span>Rs. 0.00<span class="tagi">lblDiscount</span></span>
+          <b>Net total:</b><b>Rs. 2980.00<span class="tagi">lblNet</span></b>
+        </div>
+        <div class="tb" style="justify-content:flex-end;margin-top:10px">
+          <span class="btn">Save Bill…<span class="tag">btnSave</span></span>
+          <span class="btn">New Bill<span class="tag">btnNewBill</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Figure 1 – Billing form (about 720 × 420)</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th>Control</th><th>(Name)</th><th>Properties to set</th></tr></thead>
+  <tbody>
+    <tr><td>Form</td><td><code>Form1</code></td><td>Text = <code>ABC Mini Mart – Billing</code>, StartPosition = CenterScreen</td></tr>
+    <tr><td>Label</td><td><code>lblShop</code></td><td>Text = <code>ABC MINI MART</code>, Font = Segoe UI 14 Bold</td></tr>
+    <tr><td>Label</td><td><code>lblClock</code></td><td>Text = <code>--</code></td></tr>
+    <tr><td>Timer</td><td><code>timer1</code></td><td>Interval = <code>1000</code> (from the Toolbox, Components)</td></tr>
+    <tr><td>GroupBox</td><td><code>grpAdd</code></td><td>Text = <code>Add item</code></td></tr>
+    <tr><td>ComboBox</td><td><code>cmbItem</code></td><td>DropDownStyle = <code>DropDownList</code> (user cannot type)</td></tr>
+    <tr><td>Label</td><td><code>lblPrice</code></td><td>Text = <code>Price:</code></td></tr>
+    <tr><td>TextBox</td><td><code>txtQty</code></td><td>–</td></tr>
+    <tr><td>Button</td><td><code>btnAdd</code></td><td>Text = <code>Add to Bill</code></td></tr>
+    <tr><td>ListBox</td><td><code>lstBill</code></td><td>Font = <b>Consolas 10</b> (a fixed-width font keeps the columns lined up)</td></tr>
+    <tr><td>Label ×3</td><td><code>lblSubtotal</code>, <code>lblDiscount</code>, <code>lblNet</code></td><td>Text = <code>Rs. 0.00</code>; lblNet Font = Bold. Add three plain labels beside them for the captions.</td></tr>
+    <tr><td>Button ×2</td><td><code>btnSave</code>, <code>btnNewBill</code></td><td>Text = <code>Save Bill…</code>, <code>New Bill</code></td></tr>
+  </tbody>
+</table>
+<div class="check"><input type="checkbox" class="step"><span>Form designed, every control named exactly as in the table.</span></div>
+
+<!-- 4 TASKS -->
+<h2 id="tasks"><span class="n">4</span>Step-by-step tasks</h2>
+<p>Complete Tasks 1–4 in order. Yellow boxes like <span class="blank">______</span> are blanks for you to fill in. Run the program (<b>F5</b>) after <b>every</b> task.</p>
+
+<!-- Task 1 -->
+<div class="task">
+  <header><span class="no">Task 1</span><h3>Item data, price display and live clock</h3><span class="mk">15 marks · 10 min</span></header>
+  <div class="body">
+    <div class="concepts"><span>arrays (W6)</span><span>foreach (W5)</span><span>Form Load (W3)</span><span>Timer Tick (W3)</span><span>SelectedIndexChanged</span></div>
+    <p>The shop's items and prices are kept in two <b>parallel arrays</b>: <code>items[0]</code> goes with <code>prices[0]</code>, <code>items[1]</code> with <code>prices[1]</code>, and so on. Add these fields inside the <code>Form1</code> class, above the constructor. Also add <code>using System.IO;</code> at the top of the file (needed in Task 4).</p>
+<pre class="cs">string[] items  = { "Rice (1kg)", "Dhal (500g)", "Sugar (1kg)",
+                    "Milk powder (400g)", "Bread", "Eggs (10)" };
+double[] prices = { 240, 190, 260, 1150, 160, 450 };
+
+double[] lineAmounts = new double[50];   // amount of each bill line
+int count = 0;                           // how many lines are on the bill</pre>
+    <p>Double-click the form's title bar to create <code>Form1_Load</code>:</p>
+<pre class="cs">private void Form1_Load(object sender, EventArgs e)
+{
+    foreach (string item in <span class="blank">_____</span>)
+        cmbItem.Items.Add(item);
+
+    cmbItem.SelectedIndex = 0;     // select the first item
+    timer1.<span class="blank">_____</span>();                // start the clock
+}</pre>
+    <p>Double-click <code>timer1</code> (below the form) and <code>cmbItem</code> to create these two handlers:</p>
+<pre class="cs">private void timer1_Tick(object sender, EventArgs e)
+{
+    lblClock.Text = DateTime.Now.ToString("yyyy-MM-dd  hh:mm:ss tt");
+}
+
+private void cmbItem_SelectedIndexChanged(object sender, EventArgs e)
+{
+    int i = cmbItem.<span class="blank">_____________</span>;
+    lblPrice.Text = "Price: Rs. " + prices[i].ToString("0.00");
+}</pre>
+    <div class="box ok"><b class="lbl">Test</b>The clock should tick every second, and choosing a different item should show its price.</div>
+    <div class="sol"><details><summary>Solution</summary><div class="in">Blanks: <code>items</code>, <code>Start</code>, <code>SelectedIndex</code>. The index of the ComboBox matches the index of the arrays because the items were added in the same order.</div></details></div>
+    <div class="check"><input type="checkbox" class="step"><span>ComboBox lists 6 items, price updates, clock ticks.</span></div>
+  </div>
+</div>
+
+<!-- Task 2 -->
+<div class="task">
+  <header><span class="no">Task 2</span><h3>Add an item to the bill</h3><span class="mk">25 marks · 15 min</span></header>
+  <div class="body">
+    <div class="concepts"><span>Convert.ToInt32 (W2)</span><span>try / catch FormatException</span><span>if (W4)</span><span>arrays (W6)</span><span>PadRight / PadLeft (W7)</span></div>
+    <p>Double-click <code>btnAdd</code>. The handler checks the quantity, works out the line amount, stores it in the array, and adds a neatly lined-up row to the bill.</p>
+<pre class="cs">private void btnAdd_Click(object sender, EventArgs e)
+{
+    int qty;
+    try
+    {
+        qty = Convert.ToInt32(txtQty.Text.Trim());
+    }
+    catch (<span class="blank">_______________</span>)
+    {
+        MessageBox.Show("Quantity must be a whole number.", "Billing");
+        txtQty.Focus();
+        return;
+    }
+
+    if (qty <span class="blank">__</span> 0)
+    {
+        MessageBox.Show("Quantity must be more than zero.", "Billing");
+        return;
+    }
+    if (count == lineAmounts.Length)
+    {
+        MessageBox.Show("The bill is full.", "Billing");
+        return;
+    }
+
+    int i = cmbItem.SelectedIndex;
+    double amount = prices[i] * qty;
+
+    lineAmounts[count] = amount;   // remember this line's amount
+    count<span class="blank">__</span>;
+
+    string row = items[i].PadRight(20)
+               + qty.ToString().PadLeft(4)
+               + amount.ToString("0.00").PadLeft(12);
+    lstBill.Items.Add(row);
+
+    UpdateTotals();                // written in Task 3
+    txtQty.Clear();
+    txtQty.Focus();
+}</pre>
+    <div class="box warn"><b class="lbl">Note</b><code>UpdateTotals()</code> does not exist yet, so the project will not build until you finish Task 3. If you want to test now, write an empty method first: <code>private void UpdateTotals() { }</code></div>
+    <div class="sol"><details><summary>Solution</summary><div class="in">Blanks: <code>FormatException</code>, <code>&lt;=</code>, <code>++</code>.</div></details></div>
+    <div class="check"><input type="checkbox" class="step"><span>Rows are added with columns lined up.</span></div>
+    <div class="check"><input type="checkbox" class="step"><span>Typing <code>abc</code>, an empty box, <code>0</code> or <code>-2</code> shows a message and does not crash.</span></div>
+  </div>
+</div>
+
+<!-- Task 3 -->
+<div class="task">
+  <header><span class="no">Task 3</span><h3>Subtotal, discount and net total</h3><span class="mk">20 marks · 10 min</span></header>
+  <div class="body">
+    <div class="concepts"><span>for loop (W5)</span><span>if / else if (W4)</span><span>arithmetic operators (W2)</span><span>ToString("0.00")</span></div>
+    <p>The shop's discount rules:</p>
+    <table style="max-width:420px">
+      <thead><tr><th>Subtotal</th><th>Discount</th></tr></thead>
+      <tbody>
+        <tr><td>Rs. 10,000 or more</td><td>10%</td></tr>
+        <tr><td>Rs. 5,000 to 9,999.99</td><td>5%</td></tr>
+        <tr><td>Below Rs. 5,000</td><td>none</td></tr>
+      </tbody>
+    </table>
+<pre class="cs">private void UpdateTotals()
+{
+    double subtotal = 0;
+    for (int k = 0; k <span class="blank">__</span> count; k++)
+        subtotal += lineAmounts[k];
+
+    double rate;
+    if (subtotal >= 10000)
+        rate = 0.10;
+    else if (subtotal >= <span class="blank">______</span>)
+        rate = 0.05;
+    else
+        rate = 0;
+
+    double discount = subtotal * rate;
+    double net = subtotal - discount;
+
+    lblSubtotal.Text = "Rs. " + subtotal.ToString("0.00");
+    lblDiscount.Text = "Rs. " + discount.ToString("0.00");
+    lblNet.Text      = "Rs. " + net.ToString("0.00");
+}</pre>
+    <div class="box warn"><b class="lbl">Think about it</b>Why does the loop stop at <code>count</code> and not at <code>lineAmounts.Length</code> (50)? What would happen to the total if it went to 50?</div>
+    <div class="sol"><details><summary>Solution</summary><div class="in">Blanks: <code>&lt;</code>, <code>5000</code>. Only the first <code>count</code> slots hold real lines. The rest are 0, so going to 50 would give the same total here, but it reads slots that are not part of the bill, which is a bad habit.</div></details></div>
+    <div class="check"><input type="checkbox" class="step"><span>Totals update after every item; a Rs. 6,000 bill shows Rs. 300.00 discount.</span></div>
+  </div>
+</div>
+
+<!-- Task 4 -->
+<div class="task">
+  <header><span class="no">Task 4</span><h3>Save the bill and start a new bill</h3><span class="mk">20 marks · 10 min</span></header>
+  <div class="body">
+    <div class="concepts"><span>SaveFileDialog (W9)</span><span>Filter / DefaultExt / FileName</span><span>DialogResult.OK</span><span>File.WriteAllText (W9)</span><span>foreach over ListBox</span></div>
+    <p>Double-click <code>btnSave</code> and <code>btnNewBill</code>.</p>
+<pre class="cs">private void btnSave_Click(object sender, EventArgs e)
+{
+    if (count == 0)
+    {
+        MessageBox.Show("The bill is empty.", "Billing");
+        return;
+    }
+
+    using (SaveFileDialog dlg = new SaveFileDialog())
+    {
+        dlg.Title = "Save bill";
+        dlg.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
+        dlg.AddExtension = true;
+        dlg.DefaultExt = "txt";
+        dlg.FileName = "bill_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".txt";
+
+        if (dlg.ShowDialog() == DialogResult.<span class="blank">__</span>)
+        {
+            string line = new string('-', 36) + "\r\n";
+            string text = "ABC MINI MART\r\n" + lblClock.Text + "\r\n" + line;
+
+            foreach (string row in lstBill.Items)
+                text += row + "\r\n";
+
+            text += line;
+            text += "Subtotal : " + lblSubtotal.Text + "\r\n";
+            text += "Discount : " + lblDiscount.Text + "\r\n";
+            text += "NET TOTAL: " + lblNet.Text + "\r\n";
+            text += "Thank you! Come again.\r\n";
+
+            try
+            {
+                File.<span class="blank">____________</span>(dlg.FileName, text);
+                MessageBox.Show("Bill saved.", "Billing");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not save:\n" + ex.Message, "Billing");
+            }
+        }
+    }
+}
+
+private void btnNewBill_Click(object sender, EventArgs e)
+{
+    count = 0;
+    lstBill.Items.<span class="blank">_____</span>();
+    UpdateTotals();
+    txtQty.Clear();
+}</pre>
+    <div class="box ok"><b class="lbl">Test</b>Save a bill, then open the <code>.txt</code> file in Windows Notepad. Check that the rows and totals are there. Click <b>Cancel</b> in the dialog once too: nothing should happen.</div>
+    <div class="sol"><details><summary>Solution</summary><div class="in">Blanks: <code>OK</code>, <code>WriteAllText</code>, <code>Clear</code>. Setting <code>count = 0</code> is enough to "empty" the array, because the loop in Task 3 only reads the first <code>count</code> slots.</div></details></div>
+    <div class="check"><input type="checkbox" class="step"><span>Saved bill opens in Notepad with all rows and totals.</span></div>
+    <div class="check"><input type="checkbox" class="step"><span>New Bill empties the list and resets all totals to Rs. 0.00.</span></div>
+  </div>
+</div>
+
+<!-- 5 EXTRAS -->
+<h2 id="extras"><span class="n">5</span>Extra tasks – if you finish early, or as homework</h2>
+<p>These are not part of the 60-minute marks. Pick any.</p>
+<div class="task">
+  <header><span class="no">Extra A</span><h3>Remove the selected line (arrays + loops)</h3><span class="mk">optional</span></header>
+  <div class="body">
+    <p>Add a button <code>btnRemove</code>. Removing a line from the middle means shifting every later amount one place left in the array:</p>
+<pre class="cs">int r = lstBill.SelectedIndex;
+if (r &lt; 0) { MessageBox.Show("Select a line first."); return; }
+
+for (int k = r; k &lt; count - 1; k++)
+    lineAmounts[k] = lineAmounts[k + 1];
+count--;
+
+lstBill.Items.RemoveAt(r);
+UpdateTotals();</pre>
+  </div>
+</div>
+<div class="task">
+  <header><span class="no">Extra B</span><h3>Digits only in the quantity box (KeyPress event)</h3><span class="mk">optional</span></header>
+  <div class="body">
+    <p>Use the <code>KeyPress</code> event of <code>txtQty</code> so only digits and Backspace are accepted. Hint: <code>if (!char.IsDigit(e.KeyChar) &amp;&amp; e.KeyChar != '\b') e.Handled = true;</code> Then press <b>Enter</b> to add: set the form's <code>AcceptButton</code> property to <code>btnAdd</code>.</p>
+  </div>
+</div>
+<div class="task">
+  <header><span class="no">Extra C</span><h3>Payment method with switch</h3><span class="mk">optional</span></header>
+  <div class="body">
+    <p>Add a ComboBox <code>cmbPay</code> with <i>Cash</i>, <i>Card</i> and <i>Voucher</i>. In <code>UpdateTotals()</code> use a <code>switch</code> on <code>cmbPay.Text</code>: Card adds a 2% bank charge to the net total; Voucher takes off a fixed Rs. 500 (but never below 0). Call <code>UpdateTotals()</code> from <code>cmbPay_SelectedIndexChanged</code> too.</p>
+  </div>
+</div>
+<div class="task">
+  <header><span class="no">Extra D</span><h3>Bar chart of the bill (GDI+)</h3><span class="mk">optional</span></header>
+  <div class="body">
+    <p>Add a <code>Panel</code> named <code>pnlChart</code>. In its <code>Paint</code> event draw one bar per bill line, with height proportional to the line amount, using <code>e.Graphics.FillRectangle(Brushes.SteelBlue, x, y, width, height)</code>. Call <code>pnlChart.Invalidate()</code> at the end of <code>UpdateTotals()</code> so the chart redraws.</p>
+  </div>
+</div>
+<div class="task">
+  <header><span class="no">Extra E</span><h3>Daily sales log (AppendAllText)</h3><span class="mk">optional</span></header>
+  <div class="body">
+    <p>Each time a bill is saved, also add one line to <code>sales-log.txt</code> in Documents with the time and net total, using <code>File.AppendAllText</code>. Why would <code>WriteAllText</code> be wrong here?</p>
+  </div>
+</div>
+
+<!-- 6 TESTING -->
+<h2 id="testing"><span class="n">6</span>Test plan <span class="small" style="font-weight:400">· 5 min · 10 marks</span></h2>
+<table>
+  <thead><tr><th>#</th><th>Action</th><th>Expected result</th><th style="width:20%">Actual result</th><th style="width:6%">✓/✗</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Start the program</td><td>Clock ticks; Rice selected; Price: Rs. 240.00</td><td></td><td></td></tr>
+    <tr><td>2</td><td>Rice × 2 → Add</td><td>Row <code>Rice (1kg) 2 480.00</code>; Subtotal Rs. 480.00; Discount Rs. 0.00</td><td></td><td></td></tr>
+    <tr><td>3</td><td>Quantity <code>abc</code> → Add</td><td>"Quantity must be a whole number."</td><td></td><td></td></tr>
+    <tr><td>4</td><td>Quantity <code>0</code> → Add</td><td>"Quantity must be more than zero."</td><td></td><td></td></tr>
+    <tr><td>5</td><td>Add Milk powder × 4 (bill now Rs. 5,080)</td><td>Discount Rs. 254.00; Net Rs. 4826.00</td><td></td><td></td></tr>
+    <tr><td>6</td><td>Add Eggs × 12 (bill now Rs. 10,480)</td><td>Discount Rs. 1048.00; Net Rs. 9432.00</td><td></td><td></td></tr>
+    <tr><td>7</td><td>Save Bill → Cancel</td><td>Nothing happens; no crash</td><td></td><td></td></tr>
+    <tr><td>8</td><td>Save Bill → Save</td><td>File opens in Notepad with rows and totals</td><td></td><td></td></tr>
+    <tr><td>9</td><td>New Bill</td><td>List empty; all totals Rs. 0.00</td><td></td><td></td></tr>
+    <tr><td>10</td><td>Save Bill on an empty bill</td><td>"The bill is empty."</td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<!-- 7 QUESTIONS -->
+<h2 id="questions"><span class="n">7</span>Viva questions</h2>
+<p>Your lecturer may ask any of these during check-off.</p>
+<ol>
+  <li>What are parallel arrays? How does <code>cmbItem.SelectedIndex</code> link the ComboBox to the <code>prices</code> array?
+    <div class="ans">Two arrays where the same index describes the same thing. Items were added to the ComboBox in array order, so SelectedIndex is also the index into prices.</div></li>
+  <li>What happens if you remove the <code>try / catch</code> in Task 2 and type <code>abc</code>?
+    <div class="ans">Convert.ToInt32 throws a FormatException and the program crashes.</div></li>
+  <li>Why is <code>DropDownStyle</code> set to <code>DropDownList</code>?
+    <div class="ans">So the user can only pick an existing item; typed text would make SelectedIndex -1 and prices[-1] would crash.</div></li>
+  <li>What does <code>timer1.Interval = 1000</code> mean, and which event runs each time?
+    <div class="ans">1000 milliseconds = 1 second; the Tick event runs every second after Start().</div></li>
+  <li>Why does the bill use a Consolas font with <code>PadRight</code> / <code>PadLeft</code>?
+    <div class="ans">Padding adds spaces to fixed widths; in a fixed-width font every character is the same width, so the columns line up.</div></li>
+  <li>What is the difference between <code>File.WriteAllText</code> and <code>File.AppendAllText</code>?
+    <div class="ans">WriteAllText creates or overwrites the whole file; AppendAllText adds to the end.</div></li>
+</ol>
+
+<!-- 8 MARKING -->
+<h2 id="submission"><span class="n">8</span>Submission and marking</h2>
+<div class="two">
+  <div>
+    <h3 style="margin-top:4px">Submit</h3>
+    <ul>
+      <li>Show the running app to the lecturer before you leave.</li>
+      <li>Upload the zipped solution folder named <code>RegNo_MiniMartBilling.zip</code> (delete the <code>bin</code> and <code>obj</code> folders first).</li>
+      <li>Include one saved bill <code>.txt</code> file and the completed test plan.</li>
+    </ul>
+  </div>
+  <div>
+    <h3 style="margin-top:4px">Marking scheme</h3>
+    <table>
+      <tbody>
+        <tr><td>Form design and naming</td><td>10</td></tr>
+        <tr><td>Task 1 – items, price, clock</td><td>15</td></tr>
+        <tr><td>Task 2 – add item with validation</td><td>25</td></tr>
+        <tr><td>Task 3 – totals and discount</td><td>20</td></tr>
+        <tr><td>Task 4 – save bill, new bill</td><td>20</td></tr>
+        <tr><td>Test plan and viva</td><td>10</td></tr>
+        <tr><th>Total</th><th>100</th></tr>
+        <tr><td colspan="2" class="small">Extra tasks are not marked. Your lecturer may note them as merit.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 9 SOLUTION -->
+<div class="sol">
+<h2 id="solution"><span class="n">9</span>Lecturer's reference solution – Form1.cs</h2>
+<p class="small">Hidden from students unless "Solutions" is ticked. Covers Tasks 1–4.</p>
+<details open><summary>Complete Form1.cs</summary><div class="in">
+<pre class="cs">using System;
+using System.IO;
+using System.Windows.Forms;
+
+namespace MiniMartBilling
+{
+    public partial class Form1 : Form
+    {
+        string[] items  = { "Rice (1kg)", "Dhal (500g)", "Sugar (1kg)",
+                            "Milk powder (400g)", "Bread", "Eggs (10)" };
+        double[] prices = { 240, 190, 260, 1150, 160, 450 };
+
+        double[] lineAmounts = new double[50];
+        int count = 0;
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            foreach (string item in items)
+                cmbItem.Items.Add(item);
+            cmbItem.SelectedIndex = 0;
+            timer1.Start();
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            lblClock.Text = DateTime.Now.ToString("yyyy-MM-dd  hh:mm:ss tt");
+        }
+
+        private void cmbItem_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int i = cmbItem.SelectedIndex;
+            lblPrice.Text = "Price: Rs. " + prices[i].ToString("0.00");
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            int qty;
+            try
+            {
+                qty = Convert.ToInt32(txtQty.Text.Trim());
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show("Quantity must be a whole number.", "Billing");
+                txtQty.Focus();
+                return;
+            }
+
+            if (qty &lt;= 0)
+            {
+                MessageBox.Show("Quantity must be more than zero.", "Billing");
+                return;
+            }
+            if (count == lineAmounts.Length)
+            {
+                MessageBox.Show("The bill is full.", "Billing");
+                return;
+            }
+
+            int i = cmbItem.SelectedIndex;
+            double amount = prices[i] * qty;
+            lineAmounts[count] = amount;
+            count++;
+
+            string row = items[i].PadRight(20)
+                       + qty.ToString().PadLeft(4)
+                       + amount.ToString("0.00").PadLeft(12);
+            lstBill.Items.Add(row);
+
+            UpdateTotals();
+            txtQty.Clear();
+            txtQty.Focus();
+        }
+
+        private void UpdateTotals()
+        {
+            double subtotal = 0;
+            for (int k = 0; k &lt; count; k++)
+                subtotal += lineAmounts[k];
+
+            double rate;
+            if (subtotal &gt;= 10000) rate = 0.10;
+            else if (subtotal &gt;= 5000) rate = 0.05;
+            else rate = 0;
+
+            double discount = subtotal * rate;
+            double net = subtotal - discount;
+
+            lblSubtotal.Text = "Rs. " + subtotal.ToString("0.00");
+            lblDiscount.Text = "Rs. " + discount.ToString("0.00");
+            lblNet.Text      = "Rs. " + net.ToString("0.00");
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            if (count == 0)
+            {
+                MessageBox.Show("The bill is empty.", "Billing");
+                return;
+            }
+
+            using (SaveFileDialog dlg = new SaveFileDialog())
+            {
+                dlg.Title = "Save bill";
+                dlg.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
+                dlg.AddExtension = true;
+                dlg.DefaultExt = "txt";
+                dlg.FileName = "bill_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".txt";
+
+                if (dlg.ShowDialog() == DialogResult.OK)
+                {
+                    string line = new string('-', 36) + "\r\n";
+                    string text = "ABC MINI MART\r\n" + lblClock.Text + "\r\n" + line;
+                    foreach (string row in lstBill.Items)
+                        text += row + "\r\n";
+                    text += line;
+                    text += "Subtotal : " + lblSubtotal.Text + "\r\n";
+                    text += "Discount : " + lblDiscount.Text + "\r\n";
+                    text += "NET TOTAL: " + lblNet.Text + "\r\n";
+                    text += "Thank you! Come again.\r\n";
+
+                    try
+                    {
+                        File.WriteAllText(dlg.FileName, text);
+                        MessageBox.Show("Bill saved.", "Billing");
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Could not save:\n" + ex.Message, "Billing");
+                    }
+                }
+            }
+        }
+
+        private void btnNewBill_Click(object sender, EventArgs e)
+        {
+            count = 0;
+            lstBill.Items.Clear();
+            UpdateTotals();
+            txtQty.Clear();
+        }
+    }
+}</pre>
+</div></details>
+</div>
+
+<div class="footer">
+  <span>HNDIT1012 Visual Application Programming · Integrated Practical · Mini Mart Billing</span>
+  <span>Prepared by: Zakee, Visiting Lecturer</span>
+</div>
+
+</div>
+
+<script>
+// --- tiny C# highlighter (runs on text before escaping, keeps .blank spans) ---
+(function(){
+  const KW=new Set("using namespace public private partial class const string bool int void new if else return true false null try catch foreach for in readonly this static byte double char".split(" "));
+  const TY=new Set("Form Form1 OpenFileDialog SaveFileDialog DialogResult File Path Environment MessageBox MessageBoxButtons MessageBoxIcon EventArgs FormClosingEventArgs IOException UnauthorizedAccessException Exception DateTime FormatException ComboBox System IO Windows Forms".split(" "));
+  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  function hl(src){
+    let out="",i=0;
+    const re=/(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(\b\d+\b)|([A-Za-z_]\w*)/g;let m;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(i,m.index));
+      if(m[1]) out+='<span class="c">'+esc(m[1])+'</span>';
+      else if(m[2]) out+='<span class="s">'+esc(m[2])+'</span>';
+      else if(m[3]) out+='<span class="nm">'+m[3]+'</span>';
+      else if(KW.has(m[4])) out+='<span class="k">'+m[4]+'</span>';
+      else if(TY.has(m[4])) out+='<span class="t">'+m[4]+'</span>';
+      else out+=m[4];
+      i=re.lastIndex;
+    }
+    return out+esc(src.slice(i));
+  }
+  document.querySelectorAll("pre.cs").forEach(pre=>{
+    // split around blank spans so they survive
+    const parts=[];pre.childNodes.forEach(n=>parts.push(n));
+    let html="";
+    parts.forEach(n=>{
+      if(n.nodeType===3) html+=hl(n.textContent);
+      else html+=n.outerHTML;
+    });
+    pre.innerHTML=html;
+  });
+})();
+
+// --- solutions toggle ---
+const tog=document.getElementById("solToggle");
+function applySol(){document.body.classList.toggle("hide-sol",!tog.checked);document.body.classList.toggle("show-sol",tog.checked);}
+tog.addEventListener("change",applySol);applySol();
+
+// --- progress counter ---
+const steps=[...document.querySelectorAll("input.step")];
+const prog=document.getElementById("prog");
+function upd(){prog.textContent=steps.filter(s=>s.checked).length+" / "+steps.length+" steps done";}
+steps.forEach(s=>s.addEventListener("change",upd));upd();
+</script>
+</body>
+</html>
